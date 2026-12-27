@@ -72,7 +72,8 @@ public class PIMExecutor
                 "Updated"
         );
 
-        return true;
+        return pimPage
+                .isSuccessMessageDisplayed();
     }
 
     private static boolean executeSearchEmployee() {
@@ -97,7 +98,8 @@ public class PIMExecutor
                 "John"
         );
 
-        return true;
+        return pimPage
+                .isSuccessMessageDisplayed();
     }
 
     private static boolean executeResetSearch() {
@@ -109,6 +111,7 @@ public class PIMExecutor
 
         pimPage.resetEmployeeSearch();
 
-        return true;
+        return pimPage
+                .isSearchResultDisplayed();
     }
 }

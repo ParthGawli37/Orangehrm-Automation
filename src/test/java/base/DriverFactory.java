@@ -1,6 +1,5 @@
 package base;
 
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -23,6 +22,7 @@ public class DriverFactory {
             String browser) {
 
         int retryCount = 0;
+        Exception lastError = null;
 
         while (retryCount <= ConfigReader.getRetryCount()) {
 
@@ -31,10 +31,6 @@ public class DriverFactory {
                 switch (browser.toLowerCase()) {
 
                     case "firefox":
-
-                        WebDriverManager
-                                .firefoxdriver()
-                                .setup();
 
                         FirefoxOptions firefoxOptions =
                                 new FirefoxOptions();
@@ -56,10 +52,6 @@ public class DriverFactory {
 
                     case "edge":
 
-                        WebDriverManager
-                                .edgedriver()
-                                .setup();
-
                         EdgeOptions edgeOptions =
                                 new EdgeOptions();
 
@@ -80,10 +72,6 @@ public class DriverFactory {
 
                     case "chrome":
                     default:
-
-                        WebDriverManager
-                                .chromedriver()
-                                .setup();
 
                         ChromeOptions chromeOptions =
                                 new ChromeOptions();
@@ -107,7 +95,8 @@ public class DriverFactory {
                         if (ConfigReader.isHeadless()) {
 
                             chromeOptions.addArguments(
-                                    "--headless=new"
+                                    "--headless=new",
+                                    "--window-size=1920,1080"
                             );
                         }
 
@@ -125,6 +114,7 @@ public class DriverFactory {
             } catch (Exception e) {
 
                 retryCount++;
+                lastError = e;
 
                 System.out.println(
                         "Browser startup retry attempt: "
@@ -138,7 +128,8 @@ public class DriverFactory {
         }
 
         throw new RuntimeException(
-                "Failed to initialize browser after retries."
+                "Failed to initialize browser after retries.",
+                lastError
         );
     }
 

@@ -7,14 +7,55 @@
 **Selenium • TestNG • Cucumber • Jenkins • Excel Driven Testing • CI/CD**
 
 ![Java](https://img.shields.io/badge/Java-17-orange)
-![Selenium](https://img.shields.io/badge/Selenium-4.35.0-green)
-![TestNG](https://img.shields.io/badge/TestNG-7.11.0-red)
+![Selenium](https://img.shields.io/badge/Selenium-4.55.0-green)
+![TestNG](https://img.shields.io/badge/TestNG-7.13.0-red)
 ![Cucumber](https://img.shields.io/badge/Cucumber-BDD-brightgreen)
 ![Maven](https://img.shields.io/badge/Maven-Build-blue)
 ![Jenkins](https://img.shields.io/badge/Jenkins-CI/CD-yellow)
 ![GitHub](https://img.shields.io/badge/GitHub-Version_Control-black)
 
 </div>
+
+---
+
+# ▶️ Try the Demo
+
+You need **Java 17 or newer** and **Google Chrome**. Maven downloads itself on the first run.
+
+```bash
+git clone https://github.com/ParthGawli37/Orangehrm-Automation.git
+cd Orangehrm-Automation
+./mvnw test          # Windows: mvnw.cmd test
+```
+
+Chrome opens and runs 10 scenarios, at least one from every module, in under a minute. Then open
+`reports/extent/ExtentReport.html` to see each scenario with a screenshot.
+
+| What to run | Command |
+|---|---|
+| Short demo (10 scenarios) | `./mvnw test` |
+| All 40 scenarios (about a minute) | `./mvnw test -Pfull` |
+| All 40 scenarios as Cucumber features | `./mvnw test -Pcucumber` |
+| Without showing the browser | add `-Dheadless=true` |
+| On the public OrangeHRM demo site | add `-Dsite=live` |
+| In another browser | add `-Dbrowser=edge` or `-Dbrowser=firefox` |
+| Only the scenarios you choose | add `-Dexecution.scenario=TS-LOGIN-001,TS-PIM-001` |
+| Only critical scenarios | add `-Dexecution.scenario=all -Dexecution.priority=Critical` |
+
+Every setting in `src/test/resources/config/config.properties` can be changed the same way.
+
+### Built to keep working
+
+- The tests run against a small practice site bundled in `src/test/resources/demo-site`, so they do not
+  break when a public website changes, is down or is slow. The same page objects also run on the public site.
+- The Maven version and every library version are fixed, so a later run uses the same code as today.
+- Selenium finds the matching browser driver by itself. No driver path is stored in the project.
+- A GitHub Actions workflow runs the demo on every change and once a month.
+
+If a future Chrome is too new for the Selenium version used here, raise `selenium.version` in `pom.xml`.
+
+Many scenarios check that the right page, form or table appears, not the whole workflow named in the
+workbook. For example, TS-LEAVE-001 opens the leave list but does not submit a leave request.
 
 ---
 
@@ -57,7 +98,9 @@ The framework was designed to simulate real-world QA Automation practices by cov
 
 **URL**
 
-https://opensource-demo.orangehrmlive.com
+https://opensource-demo.orangehrmlive.com (with `-Dsite=live`)
+
+By default the tests use the bundled practice site, which has the same modules.
 
 ### Modules Automated
 
@@ -193,6 +236,7 @@ OrangeHRM-Automation
 │   │
 │   └── utils
 │       ├── ConfigReader.java
+│       ├── DemoSite.java
 │       ├── ExcelUtil.java
 │       ├── TestCaseReader.java
 │       ├── PriorityUtil.java
@@ -206,6 +250,9 @@ OrangeHRM-Automation
 │   │
 │   ├── config
 │   │   └── config.properties
+│   │
+│   ├── demo-site
+│   │   └── index.html
 │   │
 │   ├── features
 │   │   ├── Login.feature
@@ -222,7 +269,7 @@ OrangeHRM-Automation
 │   │
 │   ├── log4j2.xml
 │   ├── testng.xml
-│   └── testing-cucumber.xml
+│   └── testng-cucumber.xml
 │
 ├── reports
 ├── logs
@@ -314,28 +361,6 @@ OrangeHRM-Automation
 | BDD Framework | Cucumber |
 | Reporting | Extent Reports |
 | CI/CD Tool | Jenkins |
-
----
-
-# 🚀 Execution Commands
-
-### Run Complete TestNG Suite
-
-```bash
-mvn clean test
-```
-
-### Run Cucumber Suite
-
-```bash
-mvn clean test -Pcucumber
-```
-
-### Execute Specific TestNG Suite
-
-```bash
-mvn test -DsuiteXmlFile=src/test/resources/testng.xml
-```
 
 ---
 

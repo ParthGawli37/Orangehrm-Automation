@@ -50,15 +50,6 @@ public class LeftMenuComponent {
     private void hoverAndClick(
             WebElement element) {
 
-        try {
-
-            Thread.sleep(3000);
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-        }
-
         ElementActions.click(
                 element
         );

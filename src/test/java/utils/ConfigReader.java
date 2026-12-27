@@ -34,7 +34,8 @@ public class ConfigReader {
 
 	public static String getProperty(String key) {
 
-		return properties.getProperty(key);
+		// A value given on the command line (-Dkey=value) wins over the file.
+		return System.getProperty(key, properties.getProperty(key));
 	}
 
 	// ==========================
@@ -47,6 +48,10 @@ public class ConfigReader {
 	}
 
 	public static String getApplicationUrl() {
+
+		if (!isLiveSite()) {
+			return DemoSite.url() + "/auth/login";
+		}
 
 		String environment = getEnvironment();
 
@@ -80,7 +85,7 @@ public class ConfigReader {
 
 	public static String getEnvironment() {
 
-		return getProperty("environment");
+		return isLiveSite() ? getProperty("environment") : "demo";
 	}
 
 	// ==========================
@@ -135,6 +140,11 @@ public class ConfigReader {
 	// ==========================
 	// Boolean Getters
 	// ==========================
+
+	public static boolean isLiveSite() {
+
+		return "live".equalsIgnoreCase(getProperty("site"));
+	}
 
 	public static boolean isHeadless() {
 

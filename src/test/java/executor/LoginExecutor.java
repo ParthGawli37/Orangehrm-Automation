@@ -52,7 +52,9 @@ public class LoginExecutor
                 "InvalidPassword"
         );
 
-        return true;
+        return "Invalid credentials".equals(
+                loginPage.getInvalidLoginMessage()
+        );
     }
 
     private static boolean executeMandatoryFieldValidation() {

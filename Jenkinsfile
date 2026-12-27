@@ -52,7 +52,7 @@ stages {
                 allowMissing: true,
                 alwaysLinkToLastBuild: true,
                 keepAll: true,
-                reportDir: 'reports/extent',
+                reportDir: 'reports',
                 reportFiles: 'cucumber-report.html',
                 reportName: 'OrangeHRM Cucumber Report'
             ])
