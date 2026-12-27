@@ -1,6 +1,7 @@
 package utils;
 
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 public class TestCaseReader {
@@ -16,10 +17,28 @@ public class TestCaseReader {
     private TestCaseReader() {
     }
 
-    public static Set<String> getExecutableScenarioIds() {
+    /** The scenarios to run, as ID and description, in workbook order. */
+    public static Map<String, String> getExecutableScenarios() {
 
-        Set<String> executableScenarios =
-                new LinkedHashSet<>();
+        String configuredScenario =
+                ConfigReader.getProperty(
+                        "execution.scenario"
+                );
+
+        boolean runAll =
+                "all".equalsIgnoreCase(
+                        configuredScenario.trim()
+                );
+
+        Set<String> requestedIds =
+                Set.of(
+                        configuredScenario.trim()
+                                .toUpperCase()
+                                .split("\\s*,\\s*")
+                );
+
+        Map<String, String> executableScenarios =
+                new LinkedHashMap<>();
 
         ExcelUtil excel =
                 new ExcelUtil(
@@ -27,47 +46,26 @@ public class TestCaseReader {
                         SCENARIO_SHEET
                 );
 
-        String configuredPriority =
-                ConfigReader.getProperty(
-                        "execution.priority"
-                );
-
-        String configuredScenario =
-                ConfigReader.getProperty(
-                        "execution.scenario"
-                );
-
-        int rowCount =
-                excel.getRowCount();
-
-        for (int row = 1; row <= rowCount; row++) {
+        for (int row = 1; row <= excel.getRowCount(); row++) {
 
             String scenarioId =
                     excel.getCellData(row, 0);
 
-            String priority =
-                    excel.getCellData(row, 3);
+            boolean selected =
+                    runAll
+                            ? PriorityUtil.shouldExecute(
+                                    excel.getCellData(row, 3),
+                                    ConfigReader.getExecutionPriority()
+                            )
+                            : requestedIds.contains(
+                                    scenarioId.toUpperCase()
+                            );
 
-            if (configuredScenario != null
-                    && !configuredScenario.trim().isEmpty()) {
+            if (selected) {
 
-                if (scenarioId.equalsIgnoreCase(
-                        configuredScenario.trim())) {
-
-                    executableScenarios.add(
-                            scenarioId
-                    );
-                }
-
-                continue;
-            }
-
-            if (PriorityUtil.shouldExecute(
-                    priority,
-                    configuredPriority)) {
-
-                executableScenarios.add(
-                        scenarioId
+                executableScenarios.put(
+                        scenarioId,
+                        excel.getCellData(row, 2)
                 );
             }
         }

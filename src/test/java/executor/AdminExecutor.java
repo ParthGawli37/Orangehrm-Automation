@@ -26,7 +26,7 @@ public class AdminExecutor extends BaseExecutor {
                 return executeAddUserPage();
 
             case "TS-ADMIN-005":
-                return true;
+                return executeUserRoleVerification();
 
             default:
                 return false;
@@ -111,7 +111,7 @@ public class AdminExecutor extends BaseExecutor {
 
         adminPage.resetSearch();
 
-        return true;
+        return adminPage.isSearchResultDisplayed();
     }
 
     private static boolean executeAddUserPage() {
@@ -129,6 +129,25 @@ public class AdminExecutor extends BaseExecutor {
         menu.navigateToAdmin();
 
         adminPage.clickAddUser();
+
+        return adminPage.isAddUserPageDisplayed();
+    }
+
+    private static boolean executeUserRoleVerification() {
+
+        resetToLoginPage();
+
+        login();
+
+        LeftMenuComponent menu =
+                new LeftMenuComponent();
+
+        AdminPage adminPage =
+                new AdminPage();
+
+        menu.navigateToAdmin();
+
+        adminPage.clickEditUser();
 
         return adminPage.isAddUserPageDisplayed();
     }

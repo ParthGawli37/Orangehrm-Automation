@@ -39,7 +39,7 @@ public class AdminPage {
     // Add User
     // ==========================
 
-    @FindBy(xpath = "//button[contains(@class,'oxd-button--secondary')]")
+    @FindBy(xpath = "//button[normalize-space()='Add']")
     private WebElement addButton;
 
     @FindBy(xpath = "//label[text()='User Role']")

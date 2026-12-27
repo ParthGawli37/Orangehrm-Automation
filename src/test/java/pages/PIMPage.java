@@ -35,6 +35,9 @@ public class PIMPage {
     @FindBy(xpath = "//h6[text()='Personal Details']")
     private WebElement personalDetailsHeader;
 
+    @FindBy(css = ".oxd-text--toast-message")
+    private WebElement resultMessage;
+
     // ==========================
     // Employee List / Search
     // ==========================
@@ -123,6 +126,13 @@ public class PIMPage {
         enterLastName(lastName);
 
         clickSave();
+    }
+
+    public boolean isSuccessMessageDisplayed() {
+
+        return ElementActions.getText(
+                resultMessage
+        ).startsWith("Successfully");
     }
 
     public boolean isPersonalDetailsPageDisplayed() {

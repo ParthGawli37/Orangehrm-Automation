@@ -24,6 +24,9 @@ public class ExtentManager {
 
 			sparkReporter.config().setReportName("OrangeHRM Test Execution Results");
 
+			// Keep the report readable without an internet connection.
+			sparkReporter.config().setOfflineMode(true);
+
 			extentReports = new ExtentReports();
 
 			extentReports.attachReporter(sparkReporter);

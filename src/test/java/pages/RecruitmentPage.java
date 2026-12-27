@@ -19,7 +19,7 @@ public class RecruitmentPage {
     @FindBy(xpath = "//h5[text()='Candidates']")
     private WebElement candidatesHeader;
 
-    @FindBy(xpath = "//button[contains(@class,'oxd-button--secondary')]")
+    @FindBy(xpath = "//button[normalize-space()='Add']")
     private WebElement addButton;
 
     @FindBy(xpath = "//button[normalize-space()='Search']")

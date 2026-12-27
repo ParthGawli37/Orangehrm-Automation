@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR demo</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #26323d; background: #f3f5f8; }
+  .note { background: #26323d; color: #fff; padding: 6px 20px; font-size: 14px; }
+  .layout { display: flex; min-height: 95vh; }
+  nav { width: 210px; padding: 16px; background: #fff; border-right: 1px solid #dde2e8; }
+  nav a { display: block; padding: 8px 12px; border-radius: 6px; color: inherit; text-decoration: none; }
+  nav a:hover { background: #e7f0ec; }
+  main { flex: 1; padding: 20px 28px; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  h5, h6 { font-size: 20px; margin: 0 0 12px; }
+  .card { background: #fff; border: 1px solid #dde2e8; border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+  .login { max-width: 360px; margin: 60px auto; }
+  label { display: block; margin: 8px 0 4px; }
+  input { font: inherit; padding: 8px 10px; border: 1px solid #aeb8c2; border-radius: 6px; box-sizing: border-box; }
+  button { font: inherit; padding: 8px 16px; margin: 10px 8px 0 0; border: 1px solid #1f6f54; border-radius: 6px; background: #fff; color: #1f6f54; cursor: pointer; }
+  button.oxd-button--secondary, button[type=submit] { background: #1f6f54; color: #fff; }
+  .row { display: flex; gap: 20px; align-items: center; padding: 8px 0; border-top: 1px solid #e6eaee; }
+  .row span { min-width: 130px; }
+  .error { color: #b3261e; }
+  .oxd-userdropdown-tab, .link { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="note">Local practice page for test automation. It is not the real OrangeHRM site.</div>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+const page = location.pathname.replace(/^\//, '') || 'auth/login';
+const signedIn = document.cookie.includes('demo_session=1');
+const go = path => { location.href = '/' + path; };
+const make = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
+const button = (text, extra = '') => `<button type="button" class="oxd-button ${extra}">${text}</button>`;
+const click = (text, action) => [...document.querySelectorAll('button')]
+  .filter(b => b.textContent.trim() === text).forEach(b => b.addEventListener('click', action));
+
+const people = JSON.parse(localStorage.getItem('people') || 'null') || [
+  { first: 'John', middle: '', last: 'Sample' }, { first: 'Asha', middle: '', last: 'Example' }];
+const keep = () => localStorage.setItem('people', JSON.stringify(people));
+const users = [['Admin', 'Admin', 'Enabled'], ['asha', 'ESS', 'Enabled']];
+const rows = list => list.map(r => `<div class="row">${r.map(c => `<span>${c}</span>`).join('')}</div>`).join('');
+
+function login() {
+  app.append(make(`<form class="card login" novalidate><h5>Login</h5>
+    <div id="alert" class="error"></div>
+    <label for="u">Username</label><input id="u" class="oxd-input" name="username"><div class="error"></div>
+    <label for="p">Password</label><input id="p" class="oxd-input" name="password" type="password"><div class="error"></div>
+    <button type="submit">Login</button>
+    <p class="link">Forgot your password? </p></form>`));
+  const form = document.querySelector('form');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    let complete = true;
+    for (const input of form.querySelectorAll('input')) {
+      input.nextElementSibling.innerHTML = input.value ? '' : '<span>Required</span>';
+      complete = complete && !!input.value;
+    }
+    if (!complete) return;
+    if (form.username.value === 'Admin' && form.password.value === 'admin123') {
+      document.cookie = 'demo_session=1; path=/; SameSite=Lax';
+      go('dashboard/index');
+    } else {
+      document.getElementById('alert').innerHTML = '<p class="oxd-alert-content-text">Invalid credentials</p>';
+    }
+  });
+  document.querySelector('.link').addEventListener('click', () => go('auth/requestPasswordResetCode'));
+}
+
+function frame(title, content) {
+  const menu = [['Admin', 'admin/viewSystemUsers'], ['PIM', 'pim/viewEmployeeList'], ['Leave', 'leave/viewLeaveList'],
+    ['Recruitment', 'recruitment/viewCandidates'], ['Dashboard', 'dashboard/index'], ['Directory', 'directory/viewDirectory']];
+  app.append(make(`<div class="layout"><nav><input class="oxd-input" style="width:100%" placeholder="Search" aria-label="Search the menu">
+    ${menu.map(([name, path]) => `<a href="/${path}"><span>${name}</span></a>`).join('')}</nav>
+    <main><header><h6>${title}</h6><div><span class="oxd-userdropdown-tab">Demo user</span> <span id="user-menu"></span></div></header>${content}</main></div>`));
+  document.querySelector('.oxd-userdropdown-tab').addEventListener('click', () => {
+    document.getElementById('user-menu').innerHTML = '<a href="/auth/logout">Logout</a>';
+  });
+}
+
+const searchForm = (label, attributes) => `<div class="card"><label>${label}</label>
+  <input class="oxd-input" id="query" ${attributes}>${label === 'Username' ? '<label>User Role</label><input class="oxd-input" value="All" readonly>' : ''}<br>
+  ${button('Reset', 'oxd-button--ghost')}${button('Search', 'oxd-button--secondary')}</div>`;
+const table = '<div class="card"><div class="oxd-table-body"></div></div>';
+
+function listPage(title, heading, label, attributes, list, addPath) {
+  frame(title, `${title === 'PIM' ? '<p><a href="/pim/viewEmployeeList">Employee List</a> &nbsp; <a href="/pim/addEmployee">Add Employee</a></p>' : ''}
+    <h5>${heading}</h5>${searchForm(label, attributes)}${addPath ? button('Add', 'oxd-button--secondary') : ''}${table}`);
+  const query = document.getElementById('query');
+  const show = () => {
+    document.querySelector('.oxd-table-body').innerHTML =
+      rows(list().filter(r => r.join(' ').toLowerCase().includes(query.value.toLowerCase()))) || '<div class="row">No Records Found</div>';
+  };
+  click('Search', show);
+  click('Reset', () => { query.value = ''; show(); });
+  document.querySelector('.oxd-table-body').addEventListener('click', event => {
+    const link = event.target.closest('button[data-open]');
+    if (link) go(link.dataset.open);
+  });
+  if (addPath) click('Add', () => go(addPath));
+  show();
+  return show;
+}
+
+function employees() {
+  const show = listPage('PIM', 'Employee Information', 'Employee Name', 'placeholder="Type for hints..."', () => people.map((p, i) =>
+    [`${p.first} ${p.middle}`.trim(), p.last, `<button type="button" data-edit="${i}" aria-label="Edit"><i class="bi-pencil-fill">Edit</i></button>
+     <button type="button" data-delete="${i}" aria-label="Delete"><i class="bi-trash">Delete</i></button>`]));
+  document.querySelector('.oxd-table-body').addEventListener('click', event => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if (target.dataset.edit) go('pim/viewPersonalDetails/empNumber/' + target.dataset.edit);
+    if (target.dataset.delete) {
+      document.querySelector('main').append(make(`<div class="card" id="confirm" role="dialog">Delete this employee? ${button('No, Cancel')}${button('Yes, Delete', 'oxd-button--label-danger')}</div>`));
+      click('No, Cancel', () => document.getElementById('confirm').remove());
+      click('Yes, Delete', () => {
+        people.splice(target.dataset.delete, 1); keep(); show();
+        document.getElementById('confirm').outerHTML = '<p class="oxd-text--toast-message">Successfully Deleted</p>';
+      });
+    }
+  });
+}
+
+function employeeForm(index) {
+  const person = people[index] || { first: '', middle: '', last: '' };
+  frame('PIM', `<form class="card"><h6>${index === undefined ? 'Add Employee' : 'Personal Details'}</h6>
+    <input class="oxd-input" name="firstName" aria-label="First name"> <input class="oxd-input" name="middleName" aria-label="Middle name">
+    <input class="oxd-input" name="lastName" aria-label="Last name"><br><button type="submit">Save</button></form>`);
+  const form = document.querySelector('form');
+  [form.firstName.value, form.middleName.value, form.lastName.value] = [person.first, person.middle, person.last];
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const clean = text => text.replace(/[<>&]/g, '');
+    const saved = { first: clean(form.firstName.value), middle: clean(form.middleName.value), last: clean(form.lastName.value) };
+    if (index === undefined) { people.push(saved); keep(); go('pim/viewPersonalDetails/empNumber/' + (people.length - 1)); return; }
+    people[index] = saved; keep();
+    form.after(make('<p class="oxd-text--toast-message">Successfully Updated</p>'));
+  });
+}
+
+if (page === 'auth/logout') { document.cookie = 'demo_session=; path=/; max-age=0'; location.replace('/auth/login'); }
+else if (page === 'auth/requestPasswordResetCode') app.append(make('<div class="card login"><h6>Reset Password</h6><p>Enter your username to reset your password.</p></div>'));
+else if (!signedIn) { if (page === 'auth/login') login(); else location.replace('/auth/login'); }
+else if (page === 'auth/login') location.replace('/dashboard/index');
+else if (page === 'dashboard/index') frame('Dashboard', '<div class="card"><p>Time at Work</p>Punched In: today at 9:00 AM</div><div class="card"><p>Quick Launch</p>Assign Leave, Leave List, Timesheets</div>');
+else if (page === 'admin/viewSystemUsers') listPage('Admin', 'System Users', 'Username', '', () => users.map(u => [...u, '<button type="button" data-open="admin/saveSystemUser/1" aria-label="Edit"><i class="bi-pencil-fill">Edit</i></button>']), 'admin/saveSystemUser');
+else if (page.startsWith('admin/saveSystemUser')) frame('Admin', `<div class="card"><h6>${page.endsWith('/1') ? 'Edit' : 'Add'} User</h6><label>User Role</label><input class="oxd-input"></div>`);
+else if (page === 'pim/viewEmployeeList') employees();
+else if (page === 'pim/addEmployee') employeeForm();
+else if (page.startsWith('pim/viewPersonalDetails')) employeeForm(Number(page.split('/').pop()));
+else if (page === 'leave/viewLeaveList') listPage('Leave', 'Leave List', 'Employee Name', 'placeholder="Type for hints..."', () => [['2027-01-04', 'John Sample', 'Pending Approval']]);
+else if (page === 'recruitment/viewCandidates') listPage('Recruitment', 'Candidates', 'Candidate Name', 'placeholder="Type for hints..."', () => [['Software Engineer', 'Ravi Example', 'Shortlisted']], 'recruitment/addCandidate');
+else if (page === 'recruitment/addCandidate') frame('Recruitment', '<div class="card"><h6>Add Candidate</h6></div>');
+else if (page === 'directory/viewDirectory') frame('Directory', searchForm('Employee Name', 'placeholder="Type for hints..."') + people.map(p => `<div class="card orangehrm-directory-card">${p.first} ${p.last}</div>`).join(''));
+else location.replace('/dashboard/index');
+</script>
+</body>
+</html>

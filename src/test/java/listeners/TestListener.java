@@ -5,7 +5,12 @@ import com.aventstack.extentreports.ExtentTest;
 import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import reports.ExtentManager;
+import base.DriverFactory;
 import utils.ConfigReader;
 import utils.ScreenshotUtil;
 import utils.FailureManager;
@@ -23,7 +28,7 @@ public class TestListener implements ITestListener {
 	@Override
 	public void onTestStart(ITestResult result) {
 
-		ExtentTest extentTest = extent.createTest(result.getMethod().getMethodName());
+		ExtentTest extentTest = extent.createTest(testName(result));
 
 		test.set(extentTest);
 
@@ -82,7 +87,20 @@ public class TestListener implements ITestListener {
 		extent.flush();
 	}
 
+	/** The scenario when there is one, otherwise the test method. */
+	private static String testName(ITestResult result) {
+
+		return result.getParameters().length == 0
+				? result.getMethod().getMethodName()
+				: Arrays.stream(result.getParameters()).map(String::valueOf).collect(Collectors.joining(" "));
+	}
+
 	private void attachScreenshot(ITestResult result, String status) {
+
+		// Cucumber has already closed the browser and saved its own screenshot.
+		if (DriverFactory.getDriver() == null) {
+			return;
+		}
 
 		try {
 
@@ -92,11 +110,12 @@ public class TestListener implements ITestListener {
 
 					ScreenshotUtil.captureScreenshot(
 
-							result.getMethod().getMethodName() + "_" + status);
+							testName(result).replaceAll("[^A-Za-z0-9-]+", "_") + "_" + status);
 
 			System.out.println("SCREENSHOT PATH = " + screenshotPath);
 
-			test.get().addScreenCaptureFromPath(screenshotPath);
+			// Relative to the report, so the reports folder can be moved or shared.
+			test.get().addScreenCaptureFromPath("../screenshots/" + new File(screenshotPath).getName());
 
 			System.out.println("SCREENSHOT ATTACHED TO EXTENT");
 
@@ -114,7 +133,7 @@ public class TestListener implements ITestListener {
 
 		System.out.println();
 		System.out.println("========================================");
-		System.out.println("CUCUMBER EXECUTION SUMMARY");
+		System.out.println("EXECUTION SUMMARY");
 		System.out.println("========================================");
 
 		System.out.printf("%-25s %s%n", "Suite :", context.getSuite().getName());
